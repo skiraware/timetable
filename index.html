@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pro Timetable Ultimate</title>
+    <!-- PureCSS -->
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/purecss@3.0.0/build/pure-min.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/purecss@3.0.0/build/grids-responsive-min.css"
+    />
+    <!-- Bootstrap CSS -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <!-- FontAwesome -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+    />
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast-container" class="toast-container">
+      <div id="copy-toast" class="custom-toast">
+        <i class="fas fa-check-circle"></i> Action Successful!
+      </div>
+    </div>
+
+    <div class="layout-container">
+      <!-- HEADER -->
+      <div class="header-section">
+        <div class="pure-g">
+          <div class="pure-u-1">
+            <h1><i class="fas fa-calendar-alt"></i> Schedule Pro</h1>
+            <p class="header-subtitle">
+              <span class="badge bg-secondary">Cmd+Click</span> Multi-Select •
+              <span class="badge bg-secondary">Double Click</span> Edit •
+              <span class="badge bg-secondary">Cmd+C/V</span> Copy/Paste
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="pure-g main-content">
+        <!-- SIDEBAR -->
+        <div class="pure-u-1 pure-u-lg-1-5 sidebar-column">
+          <div class="sticky-sidebar">
+            <!-- TOOLBOX -->
+            <div class="card toolbox" id="toolbox-container">
+              <h3>Quick Drag</h3>
+              <p class="small-text">Drag to grid</p>
+
+              <div class="tool-category">Study & Work</div>
+              <div
+                class="draggable-template t-study"
+                draggable="true"
+                data-type="study"
+                data-duration="50"
+                data-cat="academic"
+              >
+                <i class="fas fa-book"></i> Study (Course)
+              </div>
+              <div
+                class="draggable-template t-study"
+                draggable="true"
+                data-type="oscp"
+                data-duration="120"
+                data-cat="academic"
+              >
+                <i class="fas fa-laptop-code"></i> OSCP (2h)
+              </div>
+              <div
+                class="draggable-template t-life"
+                draggable="true"
+                data-type="commute"
+                data-duration="90"
+                data-cat="life"
+              >
+                <i class="fas fa-bus"></i> Commute (1.5h)
+              </div>
+              <div
+                class="draggable-template t-life"
+                draggable="true"
+                data-type="transit"
+                data-duration="15"
+                data-cat="life"
+              >
+                <i class="fas fa-subway"></i> Transit (15m)
+              </div>
+
+              <div class="tool-category">Life</div>
+              <div
+                class="draggable-template t-life"
+                draggable="true"
+                data-type="sleep"
+                data-duration="480"
+                data-cat="life"
+              >
+                <i class="fas fa-bed"></i> Sleep (8h)
+              </div>
+              <div
+                class="draggable-template t-life"
+                draggable="true"
+                data-type="break"
+                data-duration="10"
+                data-cat="life"
+              >
+                <i class="fas fa-coffee"></i> Break (10m)
+              </div>
+              <div
+                class="draggable-template t-meal"
+                draggable="true"
+                data-type="meal"
+                data-duration="45"
+                data-cat="life"
+              >
+                <i class="fas fa-utensils"></i> Meal (45m)
+              </div>
+              <div
+                class="draggable-template t-meal"
+                draggable="true"
+                data-type="bath"
+                data-duration="15"
+                data-cat="life"
+              >
+                <i class="fas fa-bath"></i> Bath (15m)
+              </div>
+
+              <div class="tool-category">Sports</div>
+              <div
+                class="draggable-template t-sport"
+                draggable="true"
+                data-type="run-5k"
+                data-duration="45"
+                data-cat="sport"
+              >
+                <i class="fas fa-running"></i> Run 5k (45m)
+              </div>
+              <div
+                class="draggable-template t-sport"
+                draggable="true"
+                data-type="run-10k"
+                data-duration="90"
+                data-cat="sport"
+              >
+                <i class="fas fa-running"></i> Run 10k (1.5h)
+              </div>
+              <div
+                class="draggable-template t-sport"
+                draggable="true"
+                data-type="swim"
+                data-duration="120"
+                data-cat="sport"
+              >
+                <i class="fas fa-swimmer"></i> Swim (2h)
+              </div>
+            </div>
+
+            <!-- CONTROL GRID -->
+            <div class="control-grid">
+              <div
+                class="control-box btn-add"
+                data-bs-toggle="modal"
+                data-bs-target="#createEventModal"
+              >
+                <i class="fas fa-plus"></i>
+                <span>Add Template</span>
+              </div>
+              <div class="control-box btn-trash" id="trash-zone">
+                <i class="fas fa-trash-alt"></i>
+                <span>Drop to Delete</span>
+              </div>
+              <div class="control-box btn-export" id="btn-export">
+                <i class="fas fa-file-export"></i>
+                <span>Export JSON</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TIMETABLE GRID -->
+        <div class="pure-u-1 pure-u-lg-4-5">
+          <div class="timetable-wrapper" id="timetable-scroll">
+            <div class="time-column" id="time-markers">
+              <div class="corner-header">Time</div>
+            </div>
+            <div class="days-wrapper" id="days-grid">
+              <!-- JS fills this -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BOTTOM DETAILED STATS -->
+      <div class="stats-footer">
+        <h3><i class="fas fa-chart-pie"></i> Weekly Breakdown</h3>
+        <div class="pure-g">
+          <div
+            class="pure-u-1 pure-u-md-1-3"
+            style="height: 300px; position: relative"
+          >
+            <canvas id="statsChart"></canvas>
+          </div>
+          <div class="pure-u-1 pure-u-md-2-3">
+            <div class="stats-grid" id="stats-container">
+              <!-- JS text stats -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BOOTSTRAP MODAL: Create Template (Redesigned) -->
+    <div
+      class="modal fade"
+      id="createEventModal"
+      tabindex="-1"
+      aria-hidden="true"
+    >
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content custom-modal border-0">
+          <div class="modal-header border-0">
+            <h5 class="modal-title fw-bold text-white">Create New Template</h5>
+            <button
+              type="button"
+              class="btn-close btn-close-white"
+              data-bs-dismiss="modal"
+              aria-label="Close"
+            ></button>
+          </div>
+          <div class="modal-body">
+            <form id="form-create-template">
+              <!-- Title -->
+              <div class="mb-3">
+                <label class="form-label text-light-blue">Event Title</label>
+                <input
+                  type="text"
+                  id="tpl-title"
+                  class="form-control custom-input"
+                  placeholder="e.g. Gym Workout"
+                  required
+                />
+              </div>
+
+              <!-- Presets for Duration -->
+              <div class="mb-3">
+                <label class="form-label text-light-blue">Duration</label>
+                <div class="d-flex gap-2 mb-2 flex-wrap">
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-outline-info dur-preset"
+                    data-val="15"
+                  >
+                    15m
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-outline-info dur-preset"
+                    data-val="30"
+                  >
+                    30m
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-outline-info dur-preset"
+                    data-val="45"
+                  >
+                    45m
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-outline-info dur-preset"
+                    data-val="60"
+                  >
+                    1h
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-outline-info dur-preset"
+                    data-val="90"
+                  >
+                    1.5h
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-outline-info dur-preset"
+                    data-val="120"
+                  >
+                    2h
+                  </button>
+                </div>
+                <input
+                  type="number"
+                  id="tpl-duration"
+                  class="form-control custom-input"
+                  value="60"
+                  min="5"
+                  step="5"
+                  required
+                />
+              </div>
+
+              <!-- Category -->
+              <div class="mb-3">
+                <label class="form-label text-light-blue">Category</label>
+                <select id="tpl-cat" class="form-select custom-input">
+                  <option value="academic">Academic / Work</option>
+                  <option value="sport">Sports</option>
+                  <option value="life">Life / Misc</option>
+                  <option value="meal">Meal</option>
+                </select>
+              </div>
+
+              <!-- Icon Selector -->
+              <div class="mb-3">
+                <label class="form-label text-light-blue">Icon</label>
+                <input
+                  type="hidden"
+                  id="tpl-icon"
+                  value="fas fa-calendar-check"
+                />
+                <div class="icon-grid">
+                  <div
+                    class="icon-option selected"
+                    data-icon="fas fa-calendar-check"
+                  >
+                    <i class="fas fa-calendar-check"></i>
+                  </div>
+                  <div class="icon-option" data-icon="fas fa-book">
+                    <i class="fas fa-book"></i>
+                  </div>
+                  <div class="icon-option" data-icon="fas fa-laptop-code">
+                    <i class="fas fa-laptop-code"></i>
+                  </div>
+                  <div class="icon-option" data-icon="fas fa-running">
+                    <i class="fas fa-running"></i>
+                  </div>
+                  <div class="icon-option" data-icon="fas fa-dumbbell">
+                    <i class="fas fa-dumbbell"></i>
+                  </div>
+                  <div class="icon-option" data-icon="fas fa-swimmer">
+                    <i class="fas fa-swimmer"></i>
+                  </div>
+                  <div class="icon-option" data-icon="fas fa-utensils">
+                    <i class="fas fa-utensils"></i>
+                  </div>
+                  <div class="icon-option" data-icon="fas fa-coffee">
+                    <i class="fas fa-coffee"></i>
+                  </div>
+                  <div class="icon-option" data-icon="fas fa-bed">
+                    <i class="fas fa-bed"></i>
+                  </div>
+                  <div class="icon-option" data-icon="fas fa-bus">
+                    <i class="fas fa-bus"></i>
+                  </div>
+                  <div class="icon-option" data-icon="fas fa-subway">
+                    <i class="fas fa-subway"></i>
+                  </div>
+                  <div class="icon-option" data-icon="fas fa-bath">
+                    <i class="fas fa-bath"></i>
+                  </div>
+                  <div class="icon-option" data-icon="fas fa-gamepad">
+                    <i class="fas fa-gamepad"></i>
+                  </div>
+                  <div class="icon-option" data-icon="fas fa-music">
+                    <i class="fas fa-music"></i>
+                  </div>
+                  <div class="icon-option" data-icon="fas fa-shopping-cart">
+                    <i class="fas fa-shopping-cart"></i>
+                  </div>
+                </div>
+              </div>
+
+              <div class="d-grid mt-4">
+                <button type="submit" class="btn btn-light-blue fw-bold">
+                  Add to Quick Drag
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- JS Libraries -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="script.js"></script>
+  </body>
+</html>
